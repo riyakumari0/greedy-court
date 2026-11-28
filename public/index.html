@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Greedy on Trial</title>
+  <meta name="description" content="Write a greedy rule. The court hunts for the smallest input where it fails, and shows the dynamic-programming proof.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Playfair+Display:ital,wght@0,600;0,800;0,900;1,600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23c8281e'/%3E%3Ctext x='32' y='46' font-size='40' text-anchor='middle' fill='%23f3ecdc' font-family='serif' font-weight='900'%3E%C2%A7%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+  <div class="paper">
+    <header class="masthead">
+      <div class="dateline">
+        <span>Vol. I &middot; No. <b id="issue-no">1</b></span>
+        <span id="today"></span>
+        <span class="price">Price: one counterexample</span>
+        <button id="edition" class="edition" type="button" aria-label="Switch edition">Night Edition</button>
+      </div>
+      <h1 class="title">The Daily Optimum</h1>
+      <p class="motto">&ldquo;All the greedy rules fit to convict&rdquo; &mdash; Est. by Dynamic Programming</p>
+      <div class="ticker" aria-hidden="true"><div class="ticker-track" id="ticker"></div></div>
+    </header>
+
+    <nav class="docket" id="docket" aria-label="Cases on the docket"></nav>
+
+    <main class="front">
+      <article class="col charges" id="charges">
+        <p class="kicker">The Charges</p>
+        <h2 id="case-title">&nbsp;</h2>
+        <p class="byline">Filed by the Court of Algorithms &middot; <span id="case-goal"></span></p>
+        <p class="story dropcap" id="case-story"></p>
+        <div class="letters">
+          <p class="mini-head">Words the court understands</p>
+          <ul id="letters"></ul>
+          <p class="fineprint" id="letters-tip">Click a letter to add it to your rule.</p>
+        </div>
+      </article>
+
+      <section class="col suspect" aria-labelledby="suspect-head">
+        <p class="kicker" id="suspect-head">The Suspect</p>
+        <p class="lineup-tip">Pick a usual suspect from the lineup, or write your own.</p>
+        <div class="lineup" id="lineup"></div>
+
+        <form class="rulebox" id="rule-form" autocomplete="off">
+          <div id="rule-mode">
+            <label class="mini-head" for="expr">Your greedy rule: sort by</label>
+            <div class="expr-wrap">
+              <input id="expr" name="expr" spellcheck="false" maxlength="120" placeholder="v / w">
+            </div>
+            <div class="order" role="radiogroup" aria-label="Order">
+              <label><input type="radio" name="order" value="desc" checked><span>Biggest first</span></label>
+              <label><input type="radio" name="order" value="asc"><span>Smallest first</span></label>
+            </div>
+          </div>
+          <div id="coin-mode" hidden>
+            <p class="mini-head">Your country's coins</p>
+            <div class="coins-edit" id="coins-edit"></div>
+            <div class="coin-add">
+              <input id="coin-input" inputmode="numeric" placeholder="add a coin, e.g. 7" aria-label="Add a coin">
+              <button type="button" id="coin-add">Mint</button>
+            </div>
+          </div>
+          <p class="plain" id="plain"></p>
+          <p class="error" id="error" role="alert"></p>
+          <button class="gavel-btn" id="go" type="submit">
+            <svg viewBox="0 0 64 64" class="gavel" aria-hidden="true"><g fill="currentColor"><rect x="20" y="6" width="30" height="16" rx="3" transform="rotate(35 35 14)"/><rect x="30" y="20" width="6" height="34" rx="3" transform="rotate(35 33 37)"/><rect x="6" y="52" width="34" height="7" rx="2"/></g></svg>
+            <span>Call the Trial</span>
+          </button>
+        </form>
+      </section>
+
+      <aside class="col transcript" aria-live="polite">
+        <p class="kicker">Court Transcript</p>
+        <div class="meters">
+          <div><span class="big" id="m-tried">0</span><small>puzzles tried</small></div>
+          <div><span class="big red" id="m-wrong">0</span><small>times your rule lost</small></div>
+        </div>
+        <ol class="log" id="log"><li class="dim">The court is waiting. Pick a case and call the trial.</li></ol>
+      </aside>
+    </main>
+
+    <section class="verdict" id="verdict" hidden>
+      <div class="stamp" id="stamp"></div>
+      <p class="kicker center">Extra! Extra!</p>
+      <h2 class="headline" id="headline"></h2>
+      <p class="deck" id="summary"></p>
+
+      <div class="exhibits">
+        <article class="exhibit" id="ex-a">
+          <p class="tag">Exhibit A</p>
+          <h3>The scene of the crime</h3>
+          <div id="ex-a-body"></div>
+        </article>
+        <article class="exhibit" id="ex-b">
+          <p class="tag">Exhibit B</p>
+          <h3>The judge's notebook</h3>
+          <p class="formula" id="formula"></p>
+          <div id="ex-b-body"></div>
+        </article>
+        <article class="exhibit" id="ex-c">
+          <p class="tag">Exhibit C</p>
+          <h3>The rap sheet</h3>
+          <div id="ex-c-body"></div>
+        </article>
+      </div>
+
+      <aside class="lesson">
+        <p class="kicker">From the Law Library</p>
+        <p id="lesson"></p>
+      </aside>
+
+      <div class="actions">
+        <button type="button" id="retry">Retry with new puzzles</button>
+        <button type="button" id="share">Copy link to this trial</button>
+        <button type="button" id="report">Copy case report</button>
+      </div>
+    </section>
+
+    <section class="records">
+      <div class="records-head">
+        <p class="kicker">Hall of Records</p>
+        <p class="tally" id="tally"></p>
+        <button type="button" class="link" id="clear-records">clear</button>
+      </div>
+      <div class="classifieds" id="records"></div>
+    </section>
+
+    <footer class="foot">
+      <p>Greedy on Trial &middot; a court where greedy algorithms answer to dynamic programming.
+      Every guilty verdict comes with the smallest input that proves it.</p>
+    </footer>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

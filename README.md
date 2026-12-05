@@ -1,5 +1,7 @@
 # Greedy on Trial — *The Daily Optimum*
 
+[![Tests](https://github.com/riyakumari0/greedy-court/actions/workflows/tests.yml/badge.svg)](https://github.com/riyakumari0/greedy-court/actions/workflows/tests.yml)
+
 A newspaper-styled courtroom where **greedy algorithms are put on trial against dynamic programming**.
 
 You write a greedy rule (for example `v / w`, biggest first). The court:
@@ -25,6 +27,8 @@ python3 -m unittest discover tests
 ```
 
 There's nothing to install: it uses only the Python standard library, plus plain HTML, CSS and JS.
+
+On every push, GitHub Actions runs the tests and checks that the Vercel entry point (`api/index.py`) loads. See `.github/workflows/tests.yml`.
 
 ## Deploy to Vercel
 

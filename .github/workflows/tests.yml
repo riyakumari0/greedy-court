@@ -1,0 +1,25 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: DP judges, rules, verdicts and API tests
+        run: python -m unittest discover tests -v
+
+      - name: Vercel entry point loads
+        run: python -c "import runpy; runpy.run_path('api/index.py')"

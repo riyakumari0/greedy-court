@@ -427,3 +427,106 @@ class Coins(Case):
                     best[a] = best[a - c] + 1
                     last[a] = c
         return best, last
+
+
+# --------------------------------------------------------------------------- 6. bakery
+class Bakery(Case):
+    id, number, kind = "bakery", 6, "lateness"
+    title = "The Late Bakery"
+    goal = "min"
+    unit = "hours late"
+    min_n, max_n = 2, 7
+    letters = {"t": "hours the cake takes to bake", "d": "hour the cake is due",
+               "s": "slack: d - t (how long it could wait)"}
+    presets = [
+        {"name": "Quick Bake", "expr": "t", "order": "asc", "note": "quickest cake first"},
+        {"name": "Promise Keeper", "expr": "d", "order": "asc", "note": "earliest due first"},
+        {"name": "Tight Squeeze", "expr": "s", "order": "asc", "note": "least slack first"},
+        {"name": "Big Batch", "expr": "t", "order": "desc", "note": "longest bake first"},
+    ]
+    story = ("A bakery has one oven and a pile of cake orders. Each cake takes some hours to bake and is due at a "
+             "certain hour. The oven starts at hour 0, bakes one cake at a time with no breaks, and every cake must "
+             "be baked. Your rule sets the baking order. Goal: the latest cake should be as little late as possible.")
+    lesson = ("'Earliest due first' is truly correct. Simple reason: if a plan bakes a cake due later right before "
+              "a cake due sooner, swapping the two never makes the worst cake any later (the 'exchange argument'). "
+              "'Least slack first' sounds even smarter, but it is a famous trap: a quick cake due soon gets stuck "
+              "behind a long one. The judge trusts no order. For every group of cakes it asks: 'if exactly these "
+              "are baked first, which one should come out of the oven last?' That is a DP over all 2^n groups. "
+              "(This is the 'minimize lateness' problem from Kleinberg and Tardos' Algorithm Design.)")
+
+    def plural(self, k):
+        return "hour late" if k == 1 else "hours late"
+
+    def generate(self, rng, n):
+        cakes = [{"t": rng.randint(1, 6)} for _ in range(n)]
+        total = sum(c["t"] for c in cakes)
+        for c in cakes:
+            c["d"] = rng.randint(1, total)
+        return {"items": cakes}
+
+    def envs(self, inst):
+        return [{"t": it["t"], "d": it["d"], "s": it["d"] - it["t"]} for it in inst["items"]]
+
+    def greedy(self, inst, score, order):
+        items = inst["items"]
+        idx, scores = rank(self.envs(inst), score, order)
+        clock = worst = 0
+        steps = []
+        for i in idx:
+            start, clock = clock, clock + items[i]["t"]
+            late = max(0, clock - items[i]["d"])
+            worst = max(worst, late)
+            when = f"{late} {self.plural(late)}" if late else "on time"
+            steps.append({"i": i, "take": True, "verb": "baked", "score": scores[i],
+                          "why": f"hours {start}–{clock}, due by {items[i]['d']}: {when}"})
+        return worst, idx, steps
+
+    def judge(self, inst, trace=False):
+        items = inst["items"]
+        n = len(items)
+        size = 1 << n
+        bake = [it["t"] for it in items]
+        due = [it["d"] for it in items]
+        time = [0] * size     # time[S] = hours to bake every cake in group S
+        best = [0] * size     # best[S] = smallest worst-lateness if group S is baked first
+        last = [-1] * size    # last[S] = which cake of S should come out of the oven last
+        for m in range(1, size):
+            low = (m & -m).bit_length() - 1
+            time[m] = time[m & (m - 1)] + bake[low]
+            top = None
+            for j in range(n):
+                if m >> j & 1:
+                    cand = max(best[m ^ (1 << j)], time[m] - due[j])
+                    if top is None or cand < top:
+                        top, last[m] = cand, j
+            best[m] = top
+        full = size - 1
+        if not trace:
+            return best[full]
+        order, path, m = [], [full], full
+        while m:
+            order.append(last[m])
+            m ^= 1 << last[m]
+            path.append(m)
+        order.reverse()
+        on_path = set(path)
+        show = range(size) if n <= 4 else sorted(on_path)
+        groups = []
+        for m in sorted(show, key=lambda g: (bin(g).count("1"), g)):
+            j = last[m]
+            groups.append({"set": [i for i in range(n) if m >> i & 1], "time": time[m],
+                           "last": j if m else None, "late": max(0, time[m] - due[j]) if m else 0,
+                           "best": best[m], "path": m in on_path})
+        return best[full], order, {"groups": groups, "all": n <= 4, "count": size, "order": order}
+
+    def shrink(self, inst):
+        items = inst["items"]
+        if len(items) > 1:
+            for k in range(len(items)):
+                yield {"items": items[:k] + items[k + 1:]}
+        for k, it in enumerate(items):
+            for field in ("t", "d"):
+                if it[field] > 1:
+                    new = [dict(x) for x in items]
+                    new[k][field] -= 1
+                    yield {"items": new}

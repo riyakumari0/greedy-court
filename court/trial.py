@@ -4,10 +4,10 @@ from __future__ import annotations
 import random
 import time
 
-from .problems import Coins, Intervals, Jobs, Knapsack, WeightedIntervals, label
+from .problems import Bakery, Coins, Intervals, Jobs, Knapsack, WeightedIntervals, label
 from .rules import RuleError, compile_rule
 
-CASES = [Knapsack(), Intervals(), WeightedIntervals(), Jobs(), Coins()]
+CASES = [Knapsack(), Intervals(), WeightedIntervals(), Jobs(), Coins(), Bakery()]
 BY_ID = {c.id: c for c in CASES}
 
 PER_SIZE = 1500      # random puzzles per size

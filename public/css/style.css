@@ -95,7 +95,7 @@ button { cursor: pointer; }
 
 /* ---------- docket ---------- */
 .docket {
-  display: grid; grid-template-columns: repeat(5, 1fr);
+  display: grid; grid-template-columns: repeat(6, 1fr);
   border-bottom: 3px solid var(--rule);
 }
 .docket button {
@@ -420,7 +420,7 @@ table.dp { border-collapse: collapse; font: 12px/1 var(--mono); width: 100%; fon
   .exhibits { grid-template-columns: 1fr 1fr; }
   #ex-c { grid-column: 1 / -1; border-top: 1px solid var(--hair); padding-left: 0; }
   #ex-b { border-right: 0; padding-right: 0; }
-  .docket { grid-template-columns: repeat(5, minmax(150px, 1fr)); overflow-x: auto; }
+  .docket { grid-template-columns: repeat(6, minmax(150px, 1fr)); overflow-x: auto; }
 }
 @media (max-width: 700px) {
   body { font-size: 16px; }

@@ -18,6 +18,7 @@ You write a greedy rule (for example `v / w`, biggest first). The court:
 | 3 The Paid Gigs | weighted interval scheduling | none exists |
 | 4 The Deadline Factory | job sequencing with deadlines | `p` biggest first |
 | 5 The Coin Counterfeit | coin change (you design the coins) | **proven** either way (Kozen–Zaks bound) |
+| 6 The Late Bakery | scheduling to minimize the worst lateness | `d` smallest first (earliest due first) |
 
 ## Run it
 

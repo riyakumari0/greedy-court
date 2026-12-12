@@ -132,7 +132,9 @@ const ACTION = {
   knapsack: "and the thief takes every item that still fits.",
   intervals: "and every request that doesn't clash gets accepted.",
   jobs: "and each job goes in the latest free hour before its deadline.",
+  lateness: "and the oven bakes every cake in that order, one after another.",
 };
+const NOUN = { knapsack: "items", activity: "requests", gigs: "gigs", jobs: "jobs", bakery: "cakes" };
 
 function updatePlain() {
   const c = state.current;
@@ -145,7 +147,7 @@ function updatePlain() {
   const expr = $("#expr").value.trim();
   $("#expr").classList.remove("bad");
   $("#plain").innerHTML = expr
-    ? `Look at the ${c.id === "knapsack" ? "items" : c.id === "jobs" ? "jobs" : c.id === "gigs" ? "gigs" : "requests"} with the
+    ? `Look at the ${NOUN[c.id] || "items"} with the
        <b>${getOrder() === "desc" ? "biggest" : "smallest"}</b> <code>${esc(expr)}</code> first, ${ACTION[c.kind]}`
     : "";
 }
@@ -341,6 +343,7 @@ function renderTicker(list) {
     "'Ends first' walks free <b>again</b> in the Overbooked Hall",
     "Best-value-per-kg thief <b>caught</b> with an empty corner in the bag",
     "Old British shillings: 48 pence in 3 coins when 2 would do",
+    "Least-slack baker <b>caught</b> serving a cake hours late",
     "Dynamic Programming named <b>judge of the year</b>",
   ];
   const mine = list.slice(0, 6).map((r) => `${esc(r.rule)}: <b>${r.verdict === "guilty" ? "guilty" : "walks"}</b> — ${esc(r.headline)}`);

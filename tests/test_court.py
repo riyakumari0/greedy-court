@@ -5,19 +5,29 @@ import os
 import random
 import sys
 import unittest
-from itertools import combinations
+from itertools import combinations, permutations
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from court.problems import Intervals, Jobs, Knapsack, WeightedIntervals  # noqa: E402
+from court.problems import Bakery, Intervals, Jobs, Knapsack, WeightedIntervals  # noqa: E402
 from court.rules import RuleError, compile_rule  # noqa: E402
 from court.trial import TrialError, run  # noqa: E402
 from court.webapp import app  # noqa: E402
 
 
+def worst_late(items, order):
+    clock = worst = 0
+    for i in order:
+        clock += items[i]["t"]
+        worst = max(worst, clock - items[i]["d"])
+    return worst
+
+
 def brute(case, inst):
-    """Try every subset: the slow, obviously-correct answer."""
+    """Try every subset (or every order): the slow, obviously-correct answer."""
     items = inst["items"]
+    if isinstance(case, Bakery):
+        return min(worst_late(items, p) for p in permutations(range(len(items))))
     best = 0
     for k in range(len(items) + 1):
         for sub in combinations(range(len(items)), k):
@@ -37,12 +47,22 @@ def brute(case, inst):
 class JudgeIsRight(unittest.TestCase):
     def test_dp_matches_brute_force(self):
         rng = random.Random(42)
-        for case in (Knapsack(), Intervals(), WeightedIntervals(), Jobs()):
+        for case in (Knapsack(), Intervals(), WeightedIntervals(), Jobs(), Bakery()):
             for _ in range(300):
                 inst = case.generate(rng, rng.randint(1, 7))
                 self.assertEqual(case.judge(inst), brute(case, inst), (case.id, inst))
                 value, picked, _ = case.judge(inst, trace=True)
                 self.assertEqual(value, case.judge(inst))
+
+    def test_bakery_judge_order_is_real(self):
+        rng = random.Random(7)
+        case = Bakery()
+        for _ in range(200):
+            inst = case.generate(rng, rng.randint(1, 7))
+            value, order, trace = case.judge(inst, trace=True)
+            self.assertEqual(sorted(order), list(range(len(inst["items"]))))
+            self.assertEqual(max(0, worst_late(inst["items"], order)), value)
+            self.assertEqual(trace["groups"][-1]["best"], value)
 
 
 class Rules(unittest.TestCase):
@@ -80,6 +100,14 @@ class Verdicts(unittest.TestCase):
         with self.assertRaises(TrialError):
             run("coins", coins=[2, 5])
 
+    def test_bakery(self):
+        self.assertEqual(run("bakery", "d", "asc", seed=1)["verdict"], "acquitted")
+        for expr, order in [("t", "asc"), ("s", "asc"), ("t", "desc")]:
+            res = run("bakery", expr, order, seed=3)
+            self.assertEqual(res["verdict"], "guilty", expr)
+            ev = res["evidence"]
+            self.assertGreater(ev["greedy"]["value"], ev["judge"]["value"])
+
     def test_bad_rule_message(self):
         with self.assertRaises(TrialError):
             run("knapsack", "x * 2", "desc")
@@ -96,7 +124,7 @@ class Web(unittest.TestCase):
     def test_api(self):
         code, data = self.call("GET", "/api/docket")
         self.assertEqual(code, 200)
-        self.assertEqual(len(json.loads(data)["cases"]), 5)
+        self.assertEqual(len(json.loads(data)["cases"]), 6)
         code, data = self.call("POST", "/api/trial", {"case": "knapsack", "expr": "v", "order": "desc", "seed": 1})
         self.assertEqual(code, 200)
         self.assertEqual(json.loads(data)["verdict"], "guilty")

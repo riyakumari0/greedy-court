@@ -8,6 +8,7 @@ export const FORMULAS = {
   intervals: "OPT(j) = max( OPT(j−1),  pay(j) + OPT(p(j)) )",
   jobs: "best[i][t] = max( best[i−1][t],  p + best[i−1][t−1] )   if t ≤ d",
   coins: "fewest[a] = 1 + min over coins c ≤ a of fewest[a − c]",
+  lateness: "best[S] = min over last cake j in S of max( best[S − j],  time(S) − d_j )",
 };
 
 // ------------------------------------------------------------------ Exhibit A
@@ -19,6 +20,7 @@ export function sceneHTML(res, info) {
   if (res.kind === "knapsack") html = knapScene(ev, y, j, info);
   if (res.kind === "intervals") html = intervalScene(ev, y, j, info);
   if (res.kind === "jobs") html = jobScene(ev, y, j, info);
+  if (res.kind === "lateness") html = bakeScene(ev, info);
   return html + stepsHTML(ev, info);
 }
 
@@ -90,6 +92,24 @@ function jobScene(ev, y, j, info) {
     totals(ev, info, [row(slotsYou), row(slotsJudge)]);
 }
 
+function bakeScene(ev, info) {
+  const items = ev.instance.items;
+  const total = items.reduce((s, it) => s + it.t, 0);
+  const oven = (order) => {
+    let clock = 0;
+    const done = order.map((i) => {
+      clock += items[i].t;
+      return { i, end: clock, late: Math.max(0, clock - items[i].d) };
+    });
+    return `<div class="bag" title="${total} hours of baking">${done.map((c) =>
+      `<span data-item="${c.i}" style="width:${(100 * items[c.i].t) / total}%">${ev.labels[c.i]}</span>`).join("")}</div>
+      <div class="bag-cap">${done.map((c) => `${ev.labels[c.i]} done at ${c.end}${c.late ? `, <b>${c.late} late</b>` : ", on time"}`).join(" · ")}</div>`;
+  };
+  return `<p class="mini-label">The cake orders &middot; ${total} hours of baking in all</p>
+    <div class="items">${ev.labels.map((L, i) => `<div class="item" data-item="${i}"><b>${L}</b>bakes ${items[i].t} h<br>due hour ${items[i].d}</div>`).join("")}</div>` +
+    totals(ev, info, [oven(ev.greedy.picked), oven(ev.judge.picked)]);
+}
+
 function coinScene(ev) {
   const row = (coins, cls) => `<div class="coinrow">${coins.map((c, k) =>
     `<span class="coin sm pop ${cls}" style="animation-delay:${k * 0.12}s">${c}</span>`).join("")}</div>`;
@@ -106,7 +126,7 @@ function coinScene(ev) {
 function stepsHTML(ev, info) {
   const scoreName = info.expr ? `score` : "score";
   return `<p class="mini-label">Your rule, move by move</p><ol class="steps">${ev.greedy.steps.map((s) => `
-    <li class="${s.take ? "take" : "skip"}" data-item="${s.i}"><b>${s.label}</b> <span title="${scoreName}">(${fmt(s.score)})</span> &rarr; ${s.take ? "taken" : "skipped"}: ${esc(s.why)}</li>`).join("")}</ol>`;
+    <li class="${s.take ? "take" : "skip"}" data-item="${s.i}"><b>${s.label}</b> <span title="${scoreName}">(${fmt(s.score)})</span> &rarr; ${s.verb || (s.take ? "taken" : "skipped")}: ${esc(s.why)}</li>`).join("")}</ol>`;
 }
 
 // ------------------------------------------------------------------ Exhibit B
@@ -115,7 +135,28 @@ export function notebookHTML(res) {
   if (res.kind === "knapsack" || res.kind === "jobs") return gridTable(res);
   if (res.kind === "intervals") return intervalTable(ev);
   if (res.kind === "coins") return coinTable(ev);
+  if (res.kind === "lateness") return groupTable(ev);
   return "";
+}
+
+function groupTable(ev) {
+  const tr = ev.judge.trace;
+  const n = ev.labels.length;
+  const name = (set) => (set.length ? set.map((i) => ev.labels[i]).join(" ") : "∅ none");
+  let h = `<div class="dpwrap"><table class="dp" data-anim><thead><tr><th>baked first</th><th>time</th><th>last out</th><th>its lateness</th><th>best</th></tr></thead><tbody>`;
+  tr.groups.forEach((g, r) => {
+    const none = g.last === null;
+    h += `<tr class="${g.path ? "chosen" : ""}" ${none ? "" : `data-item="${g.last}"`}><th>${name(g.set)}</th>
+      <td data-r="${r}">${g.time}</td><td data-r="${r}">${none ? "–" : ev.labels[g.last]}</td>
+      <td data-r="${r}">${none ? "–" : g.late}</td>
+      <td data-r="${r}" class="${g.path ? "path" : ""} ${g.set.length === n ? "ans" : ""}">${g.best}</td></tr>`;
+  });
+  h += "</tbody></table></div>";
+  const which = tr.all ? "Every group of cakes is listed, smallest groups first."
+    : `The judge checked all ${tr.count} groups; only the groups on its best plan are shown here.`;
+  return h + `<p class="caption">Each row is a group of cakes baked first, in any order. The judge picks which cake of the
+    group comes out last: the worst lateness is then the bigger of that cake's lateness and the best for the rest of the
+    group. ${which} Blue = the judge's plan; red box = the answer for all ${n} cakes.</p>`;
 }
 
 function gridTable(res) {

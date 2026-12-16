@@ -20,7 +20,9 @@
     <summary>
       <span class="daily-stamp">DAILY SPECIAL</span>
       <h2>Can You Beat the Greedy?</h2>
-      <div>${puzzle.date} · The Knapsack Heist</div>
+      <div>${new Date(puzzle.date + "T00:00:00Z").toLocaleDateString("en-US", {
+        month: "long", day: "numeric", year: "numeric", timeZone: "UTC"
+      })} · The Knapsack Heist</div>
       <span class="daily-open">OPEN TODAY'S CASE ↓</span>
     </summary>
 

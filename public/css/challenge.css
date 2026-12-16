@@ -201,3 +201,49 @@
     transition: none !important;
   }
 }
+
+/* Daily challenge rewards */
+#daily-streak {
+  margin-top: 14px;
+  font: 600 11px "JetBrains Mono", monospace;
+  letter-spacing: 1px;
+}
+
+.daily-trial .daily-open {
+  border: 1px solid currentColor;
+  padding: 10px 20px;
+  transition: background .2s, color .2s;
+}
+
+.daily-trial summary:hover .daily-open {
+  background: #a82019;
+  border-color: #a82019;
+  color: #fff;
+}
+
+#daily-rewards {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px dashed currentColor;
+}
+
+.reward-title {
+  font: 900 24px "Playfair Display", serif;
+  margin: 8px 0;
+}
+
+.reward-stats {
+  font: 600 12px "JetBrains Mono", monospace;
+  letter-spacing: 1px;
+  margin: 14px 0;
+}
+
+#daily-rewards button {
+  margin-top: 12px;
+}
+
+.daily-trial summary:focus-visible,
+.daily-trial button:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+}

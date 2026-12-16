@@ -1,0 +1,203 @@
+.daily-trial {
+  margin: 24px 0;
+  padding: 24px;
+  border: 3px double currentColor;
+  color: inherit;
+  font-family: "Source Serif 4", Georgia, serif;
+}
+
+.daily-trial summary {
+  cursor: pointer;
+  list-style: none;
+  text-align: center;
+}
+
+.daily-trial summary::-webkit-details-marker {
+  display: none;
+}
+
+.daily-stamp {
+  display: inline-block;
+  border: 2px solid #c8281e;
+  color: #c8281e;
+  padding: 5px 14px;
+  font: 600 11px "JetBrains Mono", monospace;
+  letter-spacing: 3px;
+  transform: rotate(-3deg);
+}
+
+.daily-trial h2 {
+  font: 900 clamp(26px, 5vw, 48px) "Playfair Display", serif;
+  margin: 12px 0 6px;
+  line-height: 1.1;
+}
+
+.daily-intro {
+  font-style: italic;
+  text-align: center;
+  margin: 12px auto 20px;
+}
+
+.daily-open {
+  display: inline-block;
+  margin-top: 10px;
+  font: 600 12px "JetBrains Mono", monospace;
+  letter-spacing: 1px;
+}
+
+.daily-trial[open] .daily-open {
+  display: none;
+}
+
+.daily-items {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.daily-trial .daily-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 20px 8px;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform .2s, background .2s;
+}
+
+.daily-card:hover:not(:disabled) {
+  transform: translateY(-4px);
+}
+
+.daily-card[aria-pressed="true"] {
+  background: rgba(200, 40, 30, .12);
+  box-shadow: inset 0 0 0 2px #c8281e;
+}
+
+.daily-card:disabled {
+  cursor: default;
+}
+
+.daily-icon {
+  font-size: 34px;
+  line-height: 1.3;
+}
+
+.daily-card strong {
+  font-size: 16px;
+}
+
+.daily-card small {
+  font: 12px "JetBrains Mono", monospace;
+}
+
+.daily-stats {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  font: 600 13px "JetBrains Mono", monospace;
+}
+
+.daily-meter {
+  height: 12px;
+  border: 1px solid currentColor;
+  margin: 12px 0 20px;
+  overflow: hidden;
+}
+
+#daily-fill {
+  height: 100%;
+  width: 0;
+  background: #c8281e;
+  transition: width .35s ease;
+}
+
+.daily-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.daily-trial .daily-button {
+  font: 600 13px "JetBrains Mono", monospace;
+  padding: 13px 20px;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.daily-trial .daily-primary {
+  color: #fff;
+  background: #a82019;
+  border-color: #a82019;
+}
+
+.daily-button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.daily-verdict {
+  margin-top: 24px;
+  padding: 20px 10px;
+  border-top: 3px double currentColor;
+  text-align: center;
+  animation: dailyReveal .4s ease;
+}
+
+.daily-verdict h3 {
+  font: 900 28px "Playfair Display", serif;
+  margin: 10px 0;
+}
+
+.daily-scores {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 18px 0;
+}
+
+.daily-scores div {
+  padding: 12px 4px;
+  border: 1px solid currentColor;
+  font-size: 13px;
+}
+
+.daily-scores strong {
+  display: block;
+  font-size: 26px;
+  margin-top: 6px;
+}
+
+.daily-message {
+  text-align: center;
+  min-height: 24px;
+  font-style: italic;
+}
+
+@keyframes dailyReveal {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 600px) {
+  .daily-trial { padding: 15px; }
+  .daily-items { grid-template-columns: repeat(2, 1fr); }
+  .daily-card strong { font-size: 14px; }
+  .daily-scores strong { font-size: 21px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .daily-trial * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

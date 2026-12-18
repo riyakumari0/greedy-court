@@ -1,0 +1,191 @@
+.court-hall {
+  margin: 22px 0;
+  border-top: 3px double currentColor;
+  border-bottom: 3px double currentColor;
+  padding: 18px 0;
+  color: inherit;
+}
+
+.court-hall summary {
+  cursor: pointer;
+  text-align: center;
+  list-style: none;
+}
+
+.court-hall summary::-webkit-details-marker {
+  display: none;
+}
+
+.hall-label {
+  font: 600 11px "JetBrains Mono", monospace;
+  letter-spacing: 3px;
+}
+
+.court-hall h2 {
+  font: 900 clamp(30px, 4vw, 48px) "Playfair Display", serif;
+  margin: 5px 0;
+}
+
+.hall-caption {
+  font-style: italic;
+  font-size: 15px;
+  opacity: .85;
+}
+
+.hall-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 25px 0;
+  border: 1px solid currentColor;
+}
+
+.hall-stat {
+  padding: 18px 6px;
+  text-align: center;
+  border-right: 1px solid currentColor;
+}
+
+.hall-stat:last-child {
+  border-right: none;
+}
+
+.hall-stat strong {
+  display: block;
+  font: 900 38px "Playfair Display", serif;
+}
+
+.hall-stat span {
+  font: 600 11px "JetBrains Mono", monospace;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.hall-heading {
+  text-align: center;
+  font: 800 23px "Playfair Display", serif;
+  margin: 24px 0 16px;
+}
+
+.hall-month {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+}
+
+.hall-month button {
+  background: transparent;
+  color: inherit;
+  border: 1px solid currentColor;
+  cursor: pointer;
+  padding: 5px 12px;
+}
+
+.hall-month button:disabled {
+  opacity: .35;
+  cursor: default;
+}
+
+.hall-calendar {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  max-width: 520px;
+  margin: 18px auto;
+}
+
+.hall-day {
+  min-height: 38px;
+  display: grid;
+  place-items: center;
+  border: 1px solid currentColor;
+  font: 12px "JetBrains Mono", monospace;
+}
+
+.hall-weekday {
+  text-align: center;
+  font: 600 11px "JetBrains Mono", monospace;
+}
+
+.hall-day.solved {
+  background: #27583c;
+  color: #fff;
+  border-color: #27583c;
+}
+
+.hall-day.attempted {
+  background: #9a5c13;
+  color: #fff;
+  border-color: #9a5c13;
+}
+
+.hall-day.today {
+  outline: 2px solid #d64432;
+  outline-offset: 1px;
+}
+
+.hall-day.future {
+  opacity: .25;
+}
+
+.hall-legend {
+  text-align: center;
+  font-size: 14px;
+  margin: 14px 0 25px;
+}
+
+.hall-table-wrap {
+  overflow-x: auto;
+}
+
+.hall-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: center;
+  font-size: 15px;
+}
+
+.hall-table th,
+.hall-table td {
+  padding: 12px 8px;
+  border-bottom: 1px solid currentColor;
+  white-space: nowrap;
+}
+
+.hall-table th {
+  font: 600 11px "JetBrains Mono", monospace;
+  text-transform: uppercase;
+}
+
+.hall-empty {
+  text-align: center;
+  font-style: italic;
+  padding: 28px;
+}
+
+.court-hall :focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+}
+
+@media (max-width: 600px) {
+  .hall-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .hall-stat {
+    border: 1px solid currentColor;
+  }
+
+  .hall-stat strong {
+    font-size: 30px;
+  }
+
+  .hall-calendar {
+    gap: 4px;
+  }
+
+  .hall-day {
+    min-height: 32px;
+  }
+}
